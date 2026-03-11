@@ -68,3 +68,9 @@ struct DailyPainStat: Identifiable, Equatable {
 
     var id: Date { date }
 }
+
+struct TodaySeverityStat: Identifiable {
+    let severity: PainSeverity
+    let count: Int
+    var id: Int { severity.id }
+}

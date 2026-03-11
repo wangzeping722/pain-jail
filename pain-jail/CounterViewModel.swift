@@ -9,6 +9,7 @@ final class CounterViewModel: ObservableObject {
     @Published var customStartDate: Date = Calendar.current.date(byAdding: .day, value: -6, to: Date()) ?? Date()
     @Published var customEndDate: Date = Date()
     @Published private(set) var dailyStats: [DailyPainStat] = []
+    @Published private(set) var todaySeverityStats: [TodaySeverityStat] = []
 
     private let typeRepository: PainTypeRepository
     private let recordRepository: PainRecordRepository
@@ -39,6 +40,19 @@ final class CounterViewModel: ObservableObject {
         let endDay = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: customEndDate)) ?? customEndDate
         let custom = DateInterval(start: min(startDay, endDay), end: max(startDay, endDay))
         return selectedRange.interval(now: Date(), customInterval: custom)
+    }
+
+    var xAxisStride: Int {
+        switch selectedRange {
+        case .days7:  return 1
+        case .days30: return 5
+        case .days90: return 15
+        case .custom:
+            let days = Int(chartInterval.duration / 86400)
+            if days <= 7  { return 1 }
+            if days <= 30 { return 5 }
+            return 15
+        }
     }
 
     func loadTypes() {
@@ -94,13 +108,16 @@ final class CounterViewModel: ObservableObject {
     func refreshStats() {
         guard let selectedType else {
             dailyStats = []
+            todaySeverityStats = []
             return
         }
 
         do {
             dailyStats = try recordRepository.fetchDailyStats(range: chartInterval, typeId: selectedType.id)
+            todaySeverityStats = try recordRepository.fetchTodaySeverityStats(typeId: selectedType.id)
         } catch {
             dailyStats = []
+            todaySeverityStats = []
         }
     }
 }
