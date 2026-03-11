@@ -17,10 +17,19 @@ struct ContentView: View {
         Group {
             if viewModel.selectedType == nil {
                 TypeSelectionView(viewModel: viewModel)
+                    .transition(.asymmetric(
+                        insertion: .move(edge: .leading).combined(with: .opacity),
+                        removal: .move(edge: .leading).combined(with: .opacity)
+                    ))
             } else {
                 RecordPainView(viewModel: viewModel)
+                    .transition(.asymmetric(
+                        insertion: .move(edge: .trailing).combined(with: .opacity),
+                        removal: .move(edge: .trailing).combined(with: .opacity)
+                    ))
             }
         }
+        .animation(.spring(response: 0.45, dampingFraction: 0.85), value: viewModel.selectedType == nil)
         .onChange(of: viewModel.selectedRange) { _, _ in
             viewModel.refreshStats()
         }

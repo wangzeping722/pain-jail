@@ -29,7 +29,9 @@ struct TypeSelectionView: View {
         ) {
             Button("删除", role: .destructive) {
                 if let type = typeToDelete {
-                    viewModel.deleteCustomType(type)
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                        viewModel.deleteCustomType(type)
+                    }
                 }
                 typeToDelete = nil
             }
@@ -46,8 +48,10 @@ struct TypeSelectionView: View {
             }
             ForEach(viewModel.customTypes) { type in
                 typeCard(type: type, isCustom: true)
+                    .transition(.scale(scale: 0.85).combined(with: .opacity))
             }
         }
+        .animation(.spring(response: 0.4, dampingFraction: 0.8), value: viewModel.customTypes.map(\.id))
     }
 
     private func typeCard(type: PainType, isCustom: Bool) -> some View {
@@ -68,12 +72,14 @@ struct TypeSelectionView: View {
                         .stroke(Color(.separator), lineWidth: 0.5)
                 )
                 .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .onTapGesture {
+                .pressAction {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
                     viewModel.selectType(type)
                 }
 
             if isCustom {
                 Button {
+                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                     typeToDelete = type
                 } label: {
                     Image(systemName: "xmark.circle.fill")
@@ -98,11 +104,43 @@ struct TypeSelectionView: View {
                 Button("添加") {
                     let value = newTypeName.trimmingCharacters(in: .whitespaces)
                     guard !value.isEmpty else { return }
+                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                     newTypeName = ""
-                    viewModel.addCustomType(name: value)
+                    withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+                        viewModel.addCustomType(name: value)
+                    }
                 }
                 .buttonStyle(.borderedProminent)
             }
         }
+    }
+}
+
+// MARK: - Press Effect
+
+private struct PressableModifier: ViewModifier {
+    @GestureState private var isPressed = false
+    let action: () -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(isPressed ? 0.94 : 1.0)
+            .brightness(isPressed ? -0.06 : 0)
+            .animation(.spring(response: 0.2, dampingFraction: 0.6), value: isPressed)
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 0)
+                    .updating($isPressed) { _, state, _ in state = true }
+                    .onEnded { value in
+                        if abs(value.translation.width) < 10 && abs(value.translation.height) < 10 {
+                            action()
+                        }
+                    }
+            )
+    }
+}
+
+private extension View {
+    func pressAction(_ action: @escaping () -> Void) -> some View {
+        modifier(PressableModifier(action: action))
     }
 }
