@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		F691AC1D2F614D4500205C68 /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = F691AC1C2F614D4500205C68 /* GRDB */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		F691ABEB2F6139F400205C68 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -22,6 +26,19 @@
 			remoteInfo = "pain-jail";
 		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		F691AC1B2F614D4000205C68 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		F691ABD92F6139F200205C68 /* pain-jail.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "pain-jail.app"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -65,6 +82,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F691AC1D2F614D4500205C68 /* GRDB in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -91,6 +109,7 @@
 				F691ABDB2F6139F200205C68 /* pain-jail */,
 				F691ABED2F6139F400205C68 /* pain-jailTests */,
 				F691ABF72F6139F400205C68 /* pain-jailUITests */,
+				F691AC172F614D4000205C68 /* Frameworks */,
 				F691ABDA2F6139F200205C68 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -105,6 +124,13 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		F691AC172F614D4000205C68 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -115,6 +141,7 @@
 				F691ABD52F6139F200205C68 /* Sources */,
 				F691ABD62F6139F200205C68 /* Frameworks */,
 				F691ABD72F6139F200205C68 /* Resources */,
+				F691AC1B2F614D4000205C68 /* Embed Frameworks */,
 			);
 			buildRules = (
 			);
@@ -125,6 +152,7 @@
 			);
 			name = "pain-jail";
 			packageProductDependencies = (
+				F691AC1C2F614D4500205C68 /* GRDB */,
 			);
 			productName = "pain-jail";
 			productReference = F691ABD92F6139F200205C68 /* pain-jail.app */;
@@ -208,6 +236,9 @@
 			);
 			mainGroup = F691ABD02F6139F200205C68;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				F691AC0A2F614B0F00205C68 /* XCRemoteSwiftPackageReference "GRDB" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = F691ABDA2F6139F200205C68 /* Products */;
 			projectDirPath = "";
@@ -567,6 +598,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		F691AC0A2F614B0F00205C68 /* XCRemoteSwiftPackageReference "GRDB" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/groue/GRDB.swift";
+			requirement = {
+				branch = master;
+				kind = branch;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		F691AC1C2F614D4500205C68 /* GRDB */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F691AC0A2F614B0F00205C68 /* XCRemoteSwiftPackageReference "GRDB" */;
+			productName = GRDB;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = F691ABD12F6139F200205C68 /* Project object */;
 }

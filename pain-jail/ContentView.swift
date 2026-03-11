@@ -1,61 +1,45 @@
-//
-//  ContentView.swift
-//  pain-jail
-//
-//  Created by 王泽平 on 2026/3/11.
-//
-
 import SwiftUI
-import SwiftData
 
 struct ContentView: View {
-    @Environment(\.modelContext) private var modelContext
-    @Query private var items: [Item]
+    @StateObject private var viewModel: CounterViewModel
+
+    init() {
+        let dbQueue = DatabaseManager.shared.dbQueue
+        _viewModel = StateObject(
+            wrappedValue: CounterViewModel(
+                typeRepository: PainTypeRepository(dbQueue: dbQueue),
+                recordRepository: PainRecordRepository(dbQueue: dbQueue)
+            )
+        )
+    }
 
     var body: some View {
-        NavigationSplitView {
-            List {
-                ForEach(items) { item in
-                    NavigationLink {
-                        Text("Item at \(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))")
-                    } label: {
-                        Text(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))
-                    }
-                }
-                .onDelete(perform: deleteItems)
+        Group {
+            if viewModel.selectedType == nil {
+                TypeSelectionView(viewModel: viewModel)
+            } else {
+                RecordPainView(viewModel: viewModel)
             }
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    EditButton()
-                }
-                ToolbarItem {
-                    Button(action: addItem) {
-                        Label("Add Item", systemImage: "plus")
-                    }
-                }
-            }
-        } detail: {
-            Text("Select an item")
         }
-    }
-
-    private func addItem() {
-        withAnimation {
-            let newItem = Item(timestamp: Date())
-            modelContext.insert(newItem)
+        .onChange(of: viewModel.selectedRange) { _, _ in
+            viewModel.refreshStats()
         }
-    }
-
-    private func deleteItems(offsets: IndexSet) {
-        withAnimation {
-            for index in offsets {
-                modelContext.delete(items[index])
+        .onChange(of: viewModel.customStartDate) { _, _ in
+            if viewModel.selectedRange == .custom {
+                viewModel.refreshStats()
             }
+        }
+        .onChange(of: viewModel.customEndDate) { _, _ in
+            if viewModel.selectedRange == .custom {
+                viewModel.refreshStats()
+            }
+        }
+        .onChange(of: viewModel.selectedType?.id) { _, _ in
+            viewModel.refreshStats()
         }
     }
 }
 
 #Preview {
     ContentView()
-        .modelContainer(for: Item.self, inMemory: true)
 }
